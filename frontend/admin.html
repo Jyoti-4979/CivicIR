@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CivicIR — Admin Dashboard</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="admin-navbar">
+    <div class="admin-logo">
+      <i class="fa-solid fa-city"></i>
+      <span>CivicIR Admin</span>
+    </div>
+    <div class="admin-nav-right">
+      <span id="adminWelcome"></span>
+      <a href="index.html">
+        <i class="fa-solid fa-house"></i> Home
+      </a>
+      <button onclick="logout()" class="logout-btn">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="admin-container">
+
+    <h1>
+      <i class="fa-solid fa-chart-line"></i>
+      Dashboard
+    </h1>
+
+    <!-- STATS CARDS -->
+    <div class="stats">
+      <div class="card">
+        <h2 id="adminTotal">0</h2>
+        <p>Total Complaints</p>
+      </div>
+      <div class="card pending">
+        <h2 id="adminPending">0</h2>
+        <p>Pending</p>
+      </div>
+      <div class="card resolved">
+        <h2 id="adminResolved">0</h2>
+        <p>Resolved</p>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts">
+      <div style="width:350px;height:350px;">
+        <canvas id="statusChart"></canvas>
+      </div>
+      <div style="width:450px;height:350px;">
+        <canvas id="issueChart"></canvas>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="controls">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search by ID or issue type"
+      />
+      <select id="statusFilter">
+        <option value="All">All Status</option>
+        <option value="Pending">Pending</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+      <label>From:</label>
+      <input type="date" id="fromDate"/>
+      <label>To:</label>
+      <input type="date" id="toDate"/>
+    </div>
+
+    <!-- TABLE -->
+    <table id="adminTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Issue Type</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Photo</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+  </div>
+
+  <!-- PHOTO MODAL -->
+  <div id="photoModal" class="modal">
+    <div class="modal-content">
+      <h3>Complaint Photo</h3>
+      <img id="modalImage" style="max-width:100%; border-radius:8px;"/>
+      <br/><br/>
+      <button onclick="closePhoto()">Close</button>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+
+</body>
+</html>

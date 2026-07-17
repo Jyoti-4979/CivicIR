@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CivicIR</title>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">
+      <i class="fa-solid fa-city"></i>
+      <span>CivicIR</span>
+    </div>
+    <ul class="menu">
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#about">About Us</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <div id="authNav"></div>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Report Civic Issues & Improve Your City</h1>
+    <p>Help authorities identify and resolve public problems faster.</p>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard">
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat-box">
+        <h2 id="totalCount">0</h2>
+        <p>My Complaints</p>
+      </div>
+      <div class="stat-box">
+        <h2 id="pendingCount">0</h2>
+        <p>Pending</p>
+      </div>
+      <div class="stat-box">
+        <h2 id="resolvedCount">0</h2>
+        <p>Resolved</p>
+      </div>
+    </div>
+
+    <div class="container">
+
+      <h2>What type of civic issue are you reporting?</h2>
+
+      <!-- ISSUE GRID -->
+      <div class="issue-grid">
+        <div class="issue-card" onclick="selectIssue(this,'Road Damage')">
+          <i class="fa-solid fa-road"></i>
+          <p>Road Damage</p>
+        </div>
+        <div class="issue-card" onclick="selectIssue(this,'Garbage Overflow')">
+          <i class="fa-solid fa-trash"></i>
+          <p>Garbage Overflow</p>
+        </div>
+        <div class="issue-card" onclick="selectIssue(this,'Street Light Not Working')">
+          <i class="fa-solid fa-lightbulb"></i>
+          <p>Street Light</p>
+        </div>
+        <div class="issue-card" onclick="selectIssue(this,'Water Leakage')">
+          <i class="fa-solid fa-faucet-drip"></i>
+          <p>Water Leakage</p>
+        </div>
+        <div class="issue-card" onclick="selectIssue(this,'Drainage Issue')">
+          <i class="fa-solid fa-water"></i>
+          <p>Drainage Issue</p>
+        </div>
+        <div class="issue-card" onclick="selectIssue(this,'Illegal Parking')">
+          <i class="fa-solid fa-car"></i>
+          <p>Illegal Parking</p>
+        </div>
+        <div class="issue-card" onclick="selectIssue(this,'Public Safety')">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <p>Public Safety</p>
+        </div>
+        <div class="issue-card" onclick="selectIssue(this,'Other')">
+          <i class="fa-solid fa-circle-question"></i>
+          <p>Other</p>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <input type="hidden" id="issueType"/>
+
+      <form id="issueForm">
+        <label>Description</label>
+        <textarea id="description" placeholder="Describe the issue..." required></textarea>
+
+        <label>State</label>
+        <input type="text" id="state" placeholder="Enter State" required/>
+
+        <label>City</label>
+        <input type="text" id="city" placeholder="Enter City" required/>
+
+        <label>Additional Address</label>
+        <input type="text" id="address" placeholder="Street / Area details" required/>
+
+        <label>Upload Photo (optional)</label>
+        <input type="file" id="image" accept="image/*"/>
+
+        <button type="submit" class="submit-btn">
+          <i class="fa-solid fa-paper-plane"></i>
+          Submit Complaint
+        </button>
+      </form>
+
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="info-section">
+    <h2>About CivicIR</h2>
+    <p>
+      CivicIR is an intelligent civic issue reporting platform that enables
+      citizens to report public infrastructure problems efficiently and track
+      their resolution in real time.
+    </p>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="info-section">
+    <h2>Contact Information</h2>
+    <p>Email: support@civicir.com</p>
+    <p>Phone: +91-9876543210</p>
+    <p>Made by: Jyoti Sharma</p>
+  </section>
+
+  <!-- PREVIEW MODAL -->
+  <div id="previewModal" class="modal">
+    <div class="modal-content">
+      <h3>Complaint Preview</h3>
+      <p><strong>Issue Type:</strong> <span id="previewIssue"></span></p>
+      <p><strong>Description:</strong> <span id="previewDesc"></span></p>
+      <p><strong>Address:</strong> <span id="previewAddress"></span></p>
+      <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
+        <button id="confirmSubmit">
+          <i class="fa-solid fa-check"></i> Confirm & Submit
+        </button>
+        <button id="cancelPreview" style="background:#888;">
+          <i class="fa-solid fa-pen"></i> Edit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div id="successModal" class="modal">
+    <div class="modal-content">
+      <div class="checkmark">✓</div>
+      <h2>Complaint Submitted!</h2>
+      <p>Our team will review and take necessary action.</p>
+      <p style="margin-top:10px;">
+        <strong>Tracking ID:</strong>
+        <span id="successTracking" style="color:#d1495b;"></span>
+      </p>
+      <button onclick="closeSuccessModal()" style="margin-top:20px;">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>

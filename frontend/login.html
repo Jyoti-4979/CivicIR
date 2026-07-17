@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CivicIR — Login</title>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #fbf3e8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 50px;
+      background: #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 20px;
+      color: #d1495b;
+      text-decoration: none;
+    }
+
+    .logo i {
+      background: #ffe5e9;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 18px;
+      color: #d1495b;
+    }
+
+    /* MAIN */
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    .auth-box {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: none;
+      font-size: 15px;
+      font-weight: 500;
+      color: #888;
+      cursor: pointer;
+      transition: 0.3s;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn.active {
+      color: #d1495b;
+      border-bottom: 3px solid #d1495b;
+    }
+
+    /* FORMS */
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+    }
+
+    .auth-form h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+      color: #2d2d2d;
+    }
+
+    .auth-form p {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #d1495b;
+      box-shadow: 0 0 0 3px rgba(209,73,91,0.1);
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 13px;
+      background: #d1495b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 8px;
+    }
+
+    .auth-btn:hover {
+      background: #b63c4d;
+    }
+
+    .auth-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* MESSAGE BOX */
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+      text-align: center;
+    }
+
+    .message.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+      display: block;
+    }
+
+    .message.error {
+      background: #fdecea;
+      color: #c62828;
+      display: block;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="logo" href="index.html">
+      <i class="fa-solid fa-city"></i>
+      CivicIR
+    </a>
+  </nav>
+
+  <!-- AUTH BOX -->
+  <div class="auth-wrapper">
+    <div class="auth-box">
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">
+          Login
+        </button>
+        <button class="tab-btn" onclick="switchTab('register')">
+          Register
+        </button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="auth-form active" id="loginForm">
+        <h2>Welcome back</h2>
+        <p>Login to report and track civic issues</p>
+
+        <div id="loginMessage" class="message"></div>
+
+        <div class="input-group">
+          <label>Username</label>
+          <input
+            type="text"
+            id="loginUsername"
+            placeholder="Enter your username"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button class="auth-btn" onclick="handleLogin()">
+          Login
+        </button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="auth-form" id="registerForm">
+        <h2>Create account</h2>
+        <p>Join CivicIR and help improve your city</p>
+
+        <div id="registerMessage" class="message"></div>
+
+        <div class="input-group">
+          <label>Username</label>
+          <input
+            type="text"
+            id="registerUsername"
+            placeholder="Choose a username"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input
+            type="password"
+            id="registerPassword"
+            placeholder="Min 6 characters"
+            autocomplete="new-password"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Confirm Password</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+          />
+        </div>
+
+        <button class="auth-btn" onclick="handleRegister()">
+          Create Account
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2024 CivicIR — Community Issue Reporter
+  </footer>
+
+  <script>
+    const API_URL = "http://localhost:5000";
+
+    // ===============================
+    // SWITCH TABS
+    // ===============================
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(btn =>
+        btn.classList.remove("active")
+      );
+      document.querySelectorAll(".auth-form").forEach(form =>
+        form.classList.remove("active")
+      );
+
+      if (tab === "login") {
+        document.querySelectorAll(".tab-btn")[0].classList.add("active");
+        document.getElementById("loginForm").classList.add("active");
+      } else {
+        document.querySelectorAll(".tab-btn")[1].classList.add("active");
+        document.getElementById("registerForm").classList.add("active");
+      }
+
+      // clear messages when switching
+      document.getElementById("loginMessage").className = "message";
+      document.getElementById("registerMessage").className = "message";
+    }
+
+    // ===============================
+    // SHOW MESSAGE
+    // ===============================
+    function showMessage(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = `message ${type}`;
+    }
+
+    // ===============================
+    // HANDLE LOGIN
+    // ===============================
+    async function handleLogin() {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.querySelector("#loginForm .auth-btn");
+
+      if (!username || !password) {
+        showMessage("loginMessage", "Please fill in all fields.", "error");
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "Logging in...";
+
+        const res = await fetch(`${API_URL}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage("loginMessage", data.message || "Login failed.", "error");
+          return;
+        }
+
+        // save to sessionStorage
+        sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem("username", data.username);
+        sessionStorage.setItem("role", data.role);
+
+        showMessage("loginMessage", "Login successful! Redirecting...", "success");
+
+        // redirect based on role
+        setTimeout(() => {
+          if (data.role === "admin") {
+            window.location.href = "admin.html";
+          } else {
+            window.location.href = "index.html";
+          }
+        }, 1000);
+
+      } catch (err) {
+        showMessage("loginMessage", "Network error. Is the server running?", "error");
+        console.error("Login error:", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login";
+      }
+    }
+
+    // ===============================
+    // HANDLE REGISTER
+    // ===============================
+    async function handleRegister() {
+      const username = document.getElementById("registerUsername").value.trim();
+      const password = document.getElementById("registerPassword").value;
+      const confirm = document.getElementById("confirmPassword").value;
+      const btn = document.querySelector("#registerForm .auth-btn");
+
+      if (!username || !password || !confirm) {
+        showMessage("registerMessage", "Please fill in all fields.", "error");
+        return;
+      }
+
+      if (username.length < 3) {
+        showMessage("registerMessage", "Username must be at least 3 characters.", "error");
+        return;
+      }
+
+      if (password.length < 6) {
+        showMessage("registerMessage", "Password must be at least 6 characters.", "error");
+        return;
+      }
+
+      if (password !== confirm) {
+        showMessage("registerMessage", "Passwords do not match.", "error");
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "Creating account...";
+
+        const res = await fetch(`${API_URL}/api/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage("registerMessage", data.message || "Registration failed.", "error");
+          return;
+        }
+
+        showMessage("registerMessage", "Account created! Please login.", "success");
+
+        // switch to login tab after 1.5 seconds
+        setTimeout(() => switchTab("login"), 1500);
+
+      } catch (err) {
+        showMessage("registerMessage", "Network error. Is the server running?", "error");
+        console.error("Register error:", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+      }
+    }
+
+    // ===============================
+    // ENTER KEY SUPPORT
+    // ===============================
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        const loginActive = document
+          .getElementById("loginForm")
+          .classList.contains("active");
+
+        if (loginActive) {
+          handleLogin();
+        } else {
+          handleRegister();
+        }
+      }
+    });
+
+    // ===============================
+    // REDIRECT IF ALREADY LOGGED IN
+    // ===============================
+    window.addEventListener("load", function () {
+      const token = sessionStorage.getItem("token");
+      const role = sessionStorage.getItem("role");
+      if (token) {
+        if (role === "admin") {
+          window.location.href = "admin.html";
+        } else {
+          window.location.href = "index.html";
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
