@@ -413,3 +413,70 @@ html {
     padding: 24px;
   }
 }
+/* ===== MY COMPLAINTS TABLE ===== */
+#myComplaintsSection {
+  background: #fff;
+  margin-top: 40px;
+  padding: 40px 20px;
+}
+
+#myComplaintsSection h2 {
+  text-align: center;
+  color: #d1495b;
+  margin-bottom: 24px;
+  font-size: 22px;
+}
+
+.complaints-table-wrapper {
+  max-width: 1000px;
+  margin: auto;
+  overflow-x: auto;
+}
+
+#myComplaintsTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+}
+
+#myComplaintsTable th,
+#myComplaintsTable td {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 13px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+#myComplaintsTable th {
+  background: #f8f8f8;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+#myComplaintsTable tr:hover {
+  background: #fafafa;
+}
+
+/* STATUS BADGES */
+.badge {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-pending {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.badge-resolved {
+  background: #e8f5e9;
+  color: #2e7d32;
+}

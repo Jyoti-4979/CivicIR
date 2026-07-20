@@ -2,6 +2,7 @@
 // CONFIG
 // ===============================
 const API_URL = "https://civicir-backend.onrender.com";
+
 // ===============================
 // GLOBAL STATE
 // ===============================
@@ -9,14 +10,14 @@ let tempComplaint = null;
 let selectedIssue = "";
 
 // ===============================
-// GET TOKEN FROM SESSION STORAGE
+// GET TOKEN
 // ===============================
 function getToken() {
   return sessionStorage.getItem("token");
 }
 
 // ===============================
-// ISSUE CARD SELECTION — Fix #6
+// ISSUE CARD SELECTION
 // ===============================
 function selectIssue(element, issueName) {
   document.querySelectorAll(".issue-card").forEach(card =>
@@ -36,9 +37,7 @@ async function updateStats() {
 
   try {
     const res = await fetch(`${API_URL}/api/issues/my`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
+      headers: { Authorization: `Bearer ${token}` }
     });
 
     if (!res.ok) return;
@@ -57,9 +56,81 @@ async function updateStats() {
     if (pendingEl) pendingEl.innerText = pending;
     if (resolvedEl) resolvedEl.innerText = resolved;
 
+    // Feature 3 — render complaint history
+    renderMyComplaints(issues);
+
   } catch (err) {
     console.error("Failed to fetch stats:", err.message);
   }
+}
+
+// ===============================
+// Feature 3 — RENDER USER COMPLAINTS
+// ===============================
+function renderMyComplaints(issues) {
+  const section = document.getElementById("myComplaintsSection");
+  const tbody = document.getElementById("myComplaintsBody");
+
+  if (!section || !tbody) return;
+
+  if (issues.length === 0) {
+    section.style.display = "none";
+    return;
+  }
+
+  section.style.display = "block";
+  tbody.innerHTML = "";
+
+  issues.forEach(issue => {
+    const row = document.createElement("tr");
+
+    // ID
+    const tdId = document.createElement("td");
+    tdId.textContent = issue._id.slice(-8).toUpperCase();
+
+    // Type
+    const tdType = document.createElement("td");
+    tdType.textContent = issue.type;
+
+    // Description
+    const tdDesc = document.createElement("td");
+    tdDesc.textContent = issue.description;
+    tdDesc.style.maxWidth = "200px";
+    tdDesc.style.whiteSpace = "nowrap";
+    tdDesc.style.overflow = "hidden";
+    tdDesc.style.textOverflow = "ellipsis";
+    tdDesc.title = issue.description;
+
+    // Location
+    const tdLocation = document.createElement("td");
+    tdLocation.textContent = issue.city + ", " + issue.state;
+
+    // Date
+    const tdDate = document.createElement("td");
+    tdDate.textContent = new Date(issue.date).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+
+    // Status badge
+    const tdStatus = document.createElement("td");
+    const badge = document.createElement("span");
+    badge.textContent = issue.status;
+    badge.className = issue.status === "Resolved"
+      ? "badge badge-resolved"
+      : "badge badge-pending";
+    tdStatus.appendChild(badge);
+
+    row.appendChild(tdId);
+    row.appendChild(tdType);
+    row.appendChild(tdDesc);
+    row.appendChild(tdLocation);
+    row.appendChild(tdDate);
+    row.appendChild(tdStatus);
+
+    tbody.appendChild(row);
+  });
 }
 
 // ===============================
@@ -72,7 +143,6 @@ function showPreview() {
     tempComplaint.state + ", " +
     tempComplaint.city + ", " +
     tempComplaint.address;
-
   document.getElementById("previewModal").style.display = "flex";
 }
 
@@ -84,32 +154,6 @@ function closeSuccessModal() {
 }
 
 // ===============================
-// CHECK LOGIN STATUS ON LOAD
-// ===============================
-function checkLoginStatus() {
-  const token = getToken();
-  const username = sessionStorage.getItem("username");
-  const navMenu = document.querySelector(".menu");
-
-  if (token && username) {
-    // user is logged in — show username and logout
-    const logoutItem = document.createElement("li");
-    logoutItem.innerHTML = `<span style="color:#d1495b;font-weight:500;">Hi, ${username}</span>`;
-
-    const logoutBtn = document.createElement("li");
-    logoutBtn.innerHTML = `<a href="#" onclick="logout()">Logout</a>`;
-
-    navMenu.appendChild(logoutItem);
-    navMenu.appendChild(logoutBtn);
-  } else {
-    // not logged in — show login link
-    const loginItem = document.createElement("li");
-    loginItem.innerHTML = `<a href="login.html">Login / Register</a>`;
-    navMenu.appendChild(loginItem);
-  }
-}
-
-// ===============================
 // LOGOUT
 // ===============================
 function logout() {
@@ -117,6 +161,57 @@ function logout() {
   sessionStorage.removeItem("username");
   sessionStorage.removeItem("role");
   window.location.href = "login.html";
+}
+
+// ===============================
+// Feature 2 — CHECK LOGIN + SHOW ADMIN BUTTON
+// ===============================
+function checkLoginStatus() {
+  const token = getToken();
+  const username = sessionStorage.getItem("username");
+  const role = sessionStorage.getItem("role");
+  const authNav = document.getElementById("authNav");
+
+  if (!authNav) return;
+
+  if (token && username) {
+    // Feature 2 — show admin portal button if admin
+    if (role === "admin") {
+      const adminItem = document.createElement("li");
+      adminItem.innerHTML = `
+        <a href="admin.html" style="
+          background:#d1495b;
+          color:white;
+          padding:8px 16px;
+          border-radius:8px;
+          font-size:13px;
+          font-weight:500;
+          text-decoration:none;
+        ">
+          <i class="fa-solid fa-gauge"></i> Admin Portal
+        </a>`;
+      authNav.appendChild(adminItem);
+    }
+
+    const userItem = document.createElement("li");
+    userItem.innerHTML = `
+      <span class="username-tag">
+        Hi, ${username}
+      </span>`;
+    authNav.appendChild(userItem);
+
+    const logoutItem = document.createElement("li");
+    logoutItem.innerHTML = `
+      <a href="#" onclick="logout()" class="logout-link">
+        Logout
+      </a>`;
+    authNav.appendChild(logoutItem);
+
+  } else {
+    const loginItem = document.createElement("li");
+    loginItem.innerHTML = `<a href="login.html">Login / Register</a>`;
+    authNav.appendChild(loginItem);
+  }
 }
 
 // ===============================
@@ -131,9 +226,6 @@ document.addEventListener("DOMContentLoaded", function () {
   const confirmBtn = document.getElementById("confirmSubmit");
   const cancelBtn = document.getElementById("cancelPreview");
 
-  // ===============================
-  // FORM SUBMIT — show preview
-  // ===============================
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -188,9 +280,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // ===============================
-  // CONFIRM SUBMIT — send to API
-  // ===============================
   if (confirmBtn) {
     confirmBtn.addEventListener("click", async function () {
       if (!tempComplaint) return;
@@ -203,7 +292,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       try {
-        // show loading state
         confirmBtn.disabled = true;
         confirmBtn.innerText = "Submitting...";
 
@@ -230,14 +318,12 @@ document.addEventListener("DOMContentLoaded", function () {
           return;
         }
 
-        // success — show tracking ID from database
         document.getElementById("successTracking").innerText =
           data._id.slice(-8).toUpperCase();
 
         document.getElementById("previewModal").style.display = "none";
         document.getElementById("successModal").style.display = "flex";
 
-        // reset form
         document.getElementById("issueForm").reset();
         selectedIssue = "";
         document.getElementById("issueType").value = "";
@@ -246,8 +332,6 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         tempComplaint = null;
-
-        // refresh stats
         updateStats();
 
       } catch (err) {
@@ -260,9 +344,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // ===============================
-  // CANCEL / EDIT BUTTON
-  // ===============================
   if (cancelBtn) {
     cancelBtn.addEventListener("click", function () {
       document.getElementById("previewModal").style.display = "none";

@@ -2,8 +2,23 @@
 // CONFIG
 // ===============================
 const API_URL = "https://civicir-backend.onrender.com";
+
 // ===============================
-// PROTECT PAGE — Fix #10
+// GLOBAL STATE
+// ===============================
+let complaints = [];
+let statusChartInstance = null;
+let issueChartInstance = null;
+
+// ===============================
+// GET TOKEN
+// ===============================
+function getToken() {
+  return sessionStorage.getItem("token");
+}
+
+// ===============================
+// PROTECT PAGE
 // ===============================
 function checkAdminAccess() {
   const token = sessionStorage.getItem("token");
@@ -14,7 +29,6 @@ function checkAdminAccess() {
     return false;
   }
 
-  // show welcome message
   const username = sessionStorage.getItem("username");
   const welcomeEl = document.getElementById("adminWelcome");
   if (welcomeEl) {
@@ -35,21 +49,7 @@ function logout() {
 }
 
 // ===============================
-// GLOBAL STATE
-// ===============================
-let complaints = [];
-let statusChartInstance = null;
-let issueChartInstance = null;
-
-// ===============================
-// GET TOKEN
-// ===============================
-function getToken() {
-  return sessionStorage.getItem("token");
-}
-
-// ===============================
-// SANITIZE — prevents XSS — Fix #5
+// SANITIZE — prevents XSS
 // ===============================
 function sanitize(str) {
   if (!str) return "";
@@ -125,7 +125,8 @@ function updateAdminStatsFiltered(filtered) {
 }
 
 // ===============================
-// RENDER TABLE — Fix #5 safe
+// RENDER TABLE — Feature 1
+// Description column added
 // ===============================
 function renderTable(filteredComplaints) {
   const tbody = document.querySelector("#adminTable tbody");
@@ -134,7 +135,7 @@ function renderTable(filteredComplaints) {
   if (filteredComplaints.length === 0) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 6;
+    cell.colSpan = 7;
     cell.textContent = "No complaints found.";
     cell.style.textAlign = "center";
     cell.style.padding = "20px";
@@ -146,18 +147,40 @@ function renderTable(filteredComplaints) {
   filteredComplaints.forEach((complaint) => {
     const row = document.createElement("tr");
 
+    // ID
     const tdId = document.createElement("td");
     tdId.textContent = sanitize(complaint._id.slice(-8).toUpperCase());
 
+    // Issue Type
     const tdType = document.createElement("td");
     tdType.textContent = sanitize(complaint.type);
 
+    // Description — Feature 1
+    const tdDesc = document.createElement("td");
+    tdDesc.textContent = sanitize(complaint.description);
+    tdDesc.style.maxWidth = "200px";
+    tdDesc.style.whiteSpace = "nowrap";
+    tdDesc.style.overflow = "hidden";
+    tdDesc.style.textOverflow = "ellipsis";
+    tdDesc.title = sanitize(complaint.description); // show full on hover
+
+    // Location
     const tdLocation = document.createElement("td");
     tdLocation.textContent = sanitize(complaint.state) + ", " + sanitize(complaint.city);
 
+    // Status
     const tdStatus = document.createElement("td");
-    tdStatus.textContent = sanitize(complaint.status);
+    const statusBadge = document.createElement("span");
+    statusBadge.textContent = sanitize(complaint.status);
+    statusBadge.style.padding = "4px 10px";
+    statusBadge.style.borderRadius = "20px";
+    statusBadge.style.fontSize = "11px";
+    statusBadge.style.fontWeight = "600";
+    statusBadge.style.background = complaint.status === "Resolved" ? "#e8f5e9" : "#fff3e0";
+    statusBadge.style.color = complaint.status === "Resolved" ? "#2e7d32" : "#e65100";
+    tdStatus.appendChild(statusBadge);
 
+    // Photo
     const tdPhoto = document.createElement("td");
     if (complaint.image) {
       const btn = document.createElement("button");
@@ -168,6 +191,7 @@ function renderTable(filteredComplaints) {
       tdPhoto.textContent = "No Photo";
     }
 
+    // Action
     const tdAction = document.createElement("td");
     if (complaint.status === "Pending") {
       const resolveBtn = document.createElement("button");
@@ -176,10 +200,13 @@ function renderTable(filteredComplaints) {
       tdAction.appendChild(resolveBtn);
     } else {
       tdAction.textContent = "✓ Done";
+      tdAction.style.color = "#2e7d32";
+      tdAction.style.fontWeight = "600";
     }
 
     row.appendChild(tdId);
     row.appendChild(tdType);
+    row.appendChild(tdDesc);
     row.appendChild(tdLocation);
     row.appendChild(tdStatus);
     row.appendChild(tdPhoto);
@@ -190,7 +217,7 @@ function renderTable(filteredComplaints) {
 }
 
 // ===============================
-// MARK RESOLVED — uses _id not index
+// MARK RESOLVED
 // ===============================
 async function markResolved(id) {
   const token = getToken();
@@ -210,7 +237,6 @@ async function markResolved(id) {
       return;
     }
 
-    // update locally so page refreshes instantly
     const index = complaints.findIndex(c => c._id === id);
     if (index !== -1) {
       complaints[index].status = "Resolved";
@@ -240,7 +266,8 @@ function applyFilters() {
   if (searchValue) {
     filtered = filtered.filter(c =>
       c._id.slice(-8).toLowerCase().includes(searchValue) ||
-      c.type.toLowerCase().includes(searchValue)
+      c.type.toLowerCase().includes(searchValue) ||
+      c.description.toLowerCase().includes(searchValue)
     );
   }
 
@@ -276,7 +303,7 @@ document.getElementById("fromDate").addEventListener("change", applyFilters);
 document.getElementById("toDate").addEventListener("change", applyFilters);
 
 // ===============================
-// CHARTS — Fix #1
+// CHARTS
 // ===============================
 function renderCharts() {
   renderChartsFiltered(complaints);
@@ -344,7 +371,6 @@ function closePhoto() {
 // ===============================
 // INIT
 // ===============================
-// AFTER — check access before loading anything
 if (checkAdminAccess()) {
   fetchIssues();
 }
